@@ -3,20 +3,42 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: KOMEKINI B2B Foodservice Procurement Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: dashboard
+    description: Dashboard summaries
+  - name: buyers
+    description: Buyer management
+  - name: suppliers
+    description: Supplier management
+  - name: rfqs
+    description: Request for Quotation
+  - name: orders
+    description: Order management
+  - name: quotes
+    description: Quote management
+  - name: requests
+    description: Buyer requests
+  - name: zones
+    description: Delivery zones
+  - name: sku
+    description: SKU catalog items
+  - name: reports
+    description: Reports and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +46,705 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email/password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Admin dashboard stats
+      responses:
+        "200":
+          description: Admin dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /dashboard/buyer:
+    get:
+      operationId: getBuyerDashboard
+      tags: [dashboard]
+      summary: Buyer dashboard stats
+      responses:
+        "200":
+          description: Buyer dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyerDashboard"
+
+  /dashboard/supplier:
+    get:
+      operationId: getSupplierDashboard
+      tags: [dashboard]
+      summary: Supplier dashboard stats
+      responses:
+        "200":
+          description: Supplier dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierDashboard"
+
+  /dashboard/gmv-trend:
+    get:
+      operationId: getGmvTrend
+      tags: [dashboard]
+      summary: GMV 7-day trend
+      responses:
+        "200":
+          description: GMV trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /zones:
+    get:
+      operationId: listZones
+      tags: [zones]
+      summary: List all zones
+      responses:
+        "200":
+          description: List of zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Zone"
+
+  /buyers:
+    get:
+      operationId: listBuyers
+      tags: [buyers]
+      summary: List buyers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: segment
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated buyers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyerList"
+
+    post:
+      operationId: createBuyer
+      tags: [buyers]
+      summary: Create a new buyer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBuyerBody"
+      responses:
+        "201":
+          description: Created buyer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Buyer"
+
+  /buyers/{buyerId}:
+    get:
+      operationId: getBuyer
+      tags: [buyers]
+      summary: Get buyer by ID
+      parameters:
+        - name: buyerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Buyer details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyerDetail"
+
+    patch:
+      operationId: updateBuyer
+      tags: [buyers]
+      summary: Update buyer
+      parameters:
+        - name: buyerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBuyerBody"
+      responses:
+        "200":
+          description: Updated buyer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Buyer"
+
+  /buyers/{buyerId}/approve:
+    post:
+      operationId: approveBuyer
+      tags: [buyers]
+      summary: Update buyer onboarding status
+      parameters:
+        - name: buyerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveBuyerBody"
+      responses:
+        "200":
+          description: Status updated
+
+  /suppliers:
+    get:
+      operationId: listSuppliers
+      tags: [suppliers]
+      summary: List suppliers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated suppliers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierList"
+
+    post:
+      operationId: createSupplier
+      tags: [suppliers]
+      summary: Create a new supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSupplierBody"
+      responses:
+        "201":
+          description: Created supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+
+  /suppliers/{supplierId}:
+    get:
+      operationId: getSupplier
+      tags: [suppliers]
+      summary: Get supplier by ID
+      parameters:
+        - name: supplierId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Supplier details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierDetail"
+
+    patch:
+      operationId: updateSupplier
+      tags: [suppliers]
+      summary: Update supplier
+      parameters:
+        - name: supplierId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSupplierBody"
+      responses:
+        "200":
+          description: Updated supplier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Supplier"
+
+  /suppliers/{supplierId}/approve:
+    post:
+      operationId: approveSupplier
+      tags: [suppliers]
+      summary: Update supplier onboarding status
+      parameters:
+        - name: supplierId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveSupplierBody"
+      responses:
+        "200":
+          description: Status updated
+
+  /requests:
+    get:
+      operationId: listRequests
+      tags: [requests]
+      summary: List buyer requests
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: buyerId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyerRequestList"
+
+    post:
+      operationId: createRequest
+      tags: [requests]
+      summary: Submit a buyer request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestBody"
+      responses:
+        "201":
+          description: Created request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyerRequest"
+
+  /requests/{requestId}:
+    get:
+      operationId: getRequest
+      tags: [requests]
+      summary: Get request details
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Request details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyerRequest"
+
+  /rfqs:
+    get:
+      operationId: listRfqs
+      tags: [rfqs]
+      summary: List RFQs
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: rfqClass
+          in: query
+          schema:
+            type: string
+        - name: buyer
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated RFQs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RfqList"
+
+  /rfqs/{rfqId}:
+    get:
+      operationId: getRfq
+      tags: [rfqs]
+      summary: Get RFQ details
+      parameters:
+        - name: rfqId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: RFQ details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RfqDetail"
+
+  /rfqs/{rfqId}/invite:
+    post:
+      operationId: inviteSupplier
+      tags: [rfqs]
+      summary: Invite supplier to RFQ
+      parameters:
+        - name: rfqId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteSupplierBody"
+      responses:
+        "200":
+          description: Invitation sent
+
+  /quotes:
+    get:
+      operationId: listQuotes
+      tags: [quotes]
+      summary: List quotes
+      parameters:
+        - name: rfqId
+          in: query
+          schema:
+            type: integer
+        - name: supplierId
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated quotes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuoteList"
+
+    post:
+      operationId: submitQuote
+      tags: [quotes]
+      summary: Submit a supplier quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitQuoteBody"
+      responses:
+        "201":
+          description: Quote submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /quotes/{quoteId}:
+    get:
+      operationId: getQuote
+      tags: [quotes]
+      summary: Get quote details
+      parameters:
+        - name: quoteId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quote details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quote"
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List orders
+      parameters:
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: queue
+          in: query
+          schema:
+            type: string
+        - name: urgency
+          in: query
+          schema:
+            type: string
+        - name: buyerId
+          in: query
+          schema:
+            type: integer
+        - name: supplierId
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Paginated orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderList"
+
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order details
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDetail"
+
+  /orders/{orderId}/transition:
+    post:
+      operationId: transitionOrder
+      tags: [orders]
+      summary: Transition order state
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionOrderBody"
+      responses:
+        "200":
+          description: State transitioned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /sku-items:
+    get:
+      operationId: listSkuItems
+      tags: [sku]
+      summary: List SKU catalog items
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SKU items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkuItemList"
+
+  /reports/snapshots:
+    get:
+      operationId: listReportSnapshots
+      tags: [reports]
+      summary: List daily report snapshots
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Snapshots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SnapshotList"
+
+  /reports/generate:
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate daily report
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+      responses:
+        "200":
+          description: Report generated
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +755,1016 @@ components:
       required:
         - status
 
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    User:
+      type: object
+      properties:
+        userId:
+          type: integer
+        fullName:
+          type: string
+        roleName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        activeFlag:
+          type: boolean
+        buyerId:
+          type: integer
+          nullable: true
+        supplierId:
+          type: integer
+          nullable: true
+      required:
+        - userId
+        - fullName
+        - roleName
+        - activeFlag
+
+    Zone:
+      type: object
+      properties:
+        zoneId:
+          type: integer
+        zoneName:
+          type: string
+        areaCluster:
+          type: string
+          nullable: true
+        serviceableFlag:
+          type: boolean
+        activeFlag:
+          type: boolean
+      required:
+        - zoneId
+        - zoneName
+        - serviceableFlag
+        - activeFlag
+
+    Buyer:
+      type: object
+      properties:
+        buyerId:
+          type: integer
+        buyerCode:
+          type: string
+          nullable: true
+        businessName:
+          type: string
+        segmentType:
+          type: string
+        zoneId:
+          type: integer
+          nullable: true
+        zoneName:
+          type: string
+          nullable: true
+        outletName:
+          type: string
+          nullable: true
+        outletAddress:
+          type: string
+          nullable: true
+        primaryContactName:
+          type: string
+          nullable: true
+        primaryContactPhone:
+          type: string
+          nullable: true
+        whatsappNumber:
+          type: string
+          nullable: true
+        onboardingStatus:
+          type: string
+        activeFlag:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - buyerId
+        - businessName
+        - segmentType
+        - onboardingStatus
+        - activeFlag
+        - createdAt
+
+    BuyerDetail:
+      allOf:
+        - $ref: "#/components/schemas/Buyer"
+        - type: object
+          properties:
+            recentOrders:
+              type: array
+              items:
+                $ref: "#/components/schemas/Order"
+            recentRfqs:
+              type: array
+              items:
+                $ref: "#/components/schemas/Rfq"
+
+    BuyerList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Buyer"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateBuyerBody:
+      type: object
+      properties:
+        businessName:
+          type: string
+        segmentType:
+          type: string
+        zoneId:
+          type: integer
+          nullable: true
+        outletName:
+          type: string
+          nullable: true
+        outletAddress:
+          type: string
+          nullable: true
+        primaryContactName:
+          type: string
+          nullable: true
+        primaryContactPhone:
+          type: string
+          nullable: true
+        whatsappNumber:
+          type: string
+          nullable: true
+      required:
+        - businessName
+        - segmentType
+
+    UpdateBuyerBody:
+      type: object
+      properties:
+        outletName:
+          type: string
+        outletAddress:
+          type: string
+        zoneId:
+          type: integer
+        serviceNotes:
+          type: string
+
+    ApproveBuyerBody:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Supplier:
+      type: object
+      properties:
+        supplierId:
+          type: integer
+        supplierCode:
+          type: string
+          nullable: true
+        supplierName:
+          type: string
+        supplierType:
+          type: string
+          nullable: true
+        zoneId:
+          type: integer
+          nullable: true
+        zoneName:
+          type: string
+          nullable: true
+        primaryContactName:
+          type: string
+          nullable: true
+        primaryContactPhone:
+          type: string
+          nullable: true
+        whatsappNumber:
+          type: string
+          nullable: true
+        onboardingStatus:
+          type: string
+        contractStatus:
+          type: string
+        reliabilityScore:
+          type: number
+          nullable: true
+        qualityScore:
+          type: number
+          nullable: true
+        responseScore:
+          type: number
+          nullable: true
+        routingTier:
+          type: string
+          nullable: true
+        activeFlag:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - supplierId
+        - supplierName
+        - onboardingStatus
+        - contractStatus
+        - activeFlag
+        - createdAt
+
+    SupplierDetail:
+      allOf:
+        - $ref: "#/components/schemas/Supplier"
+        - type: object
+          properties:
+            recentQuotes:
+              type: array
+              items:
+                $ref: "#/components/schemas/Quote"
+
+    SupplierList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Supplier"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateSupplierBody:
+      type: object
+      properties:
+        supplierName:
+          type: string
+        supplierType:
+          type: string
+          nullable: true
+        zoneId:
+          type: integer
+          nullable: true
+        primaryContactName:
+          type: string
+          nullable: true
+        primaryContactPhone:
+          type: string
+          nullable: true
+        whatsappNumber:
+          type: string
+          nullable: true
+      required:
+        - supplierName
+
+    UpdateSupplierBody:
+      type: object
+      properties:
+        supplierName:
+          type: string
+        supplierType:
+          type: string
+        zoneId:
+          type: integer
+        reliabilityScore:
+          type: number
+        qualityScore:
+          type: number
+        responseScore:
+          type: number
+        routingTier:
+          type: string
+
+    ApproveSupplierBody:
+      type: object
+      properties:
+        status:
+          type: string
+        contractStatus:
+          type: string
+      required:
+        - status
+
+    BuyerRequest:
+      type: object
+      properties:
+        requestId:
+          type: integer
+        buyerId:
+          type: integer
+        buyerName:
+          type: string
+        sourceChannel:
+          type: string
+        rawRequestText:
+          type: string
+          nullable: true
+        urgencyClass:
+          type: string
+        currentTopLevelState:
+          type: string
+        requestedDeliveryDate:
+          type: string
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/RequestLine"
+        createdAt:
+          type: string
+      required:
+        - requestId
+        - buyerId
+        - sourceChannel
+        - urgencyClass
+        - currentTopLevelState
+        - createdAt
+
+    RequestLine:
+      type: object
+      properties:
+        requestLineId:
+          type: integer
+        itemDescription:
+          type: string
+        quantity:
+          type: number
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        urgencyClass:
+          type: string
+      required:
+        - requestLineId
+        - itemDescription
+        - urgencyClass
+
+    BuyerRequestList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/BuyerRequest"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateRequestBody:
+      type: object
+      properties:
+        buyerId:
+          type: integer
+        rawRequestText:
+          type: string
+        urgencyClass:
+          type: string
+        requestedDeliveryDate:
+          type: string
+          nullable: true
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              itemDescription:
+                type: string
+              quantity:
+                type: number
+              unit:
+                type: string
+            required:
+              - itemDescription
+      required:
+        - buyerId
+        - rawRequestText
+        - urgencyClass
+
+    Rfq:
+      type: object
+      properties:
+        rfqId:
+          type: integer
+        buyerId:
+          type: integer
+        buyerName:
+          type: string
+          nullable: true
+        rfqClass:
+          type: string
+        routingStatus:
+          type: string
+        awardStatus:
+          type: string
+        quoteDeadlineAt:
+          type: string
+        requestedDeliveryDate:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - rfqId
+        - buyerId
+        - rfqClass
+        - routingStatus
+        - awardStatus
+        - quoteDeadlineAt
+        - createdAt
+
+    RfqDetail:
+      allOf:
+        - $ref: "#/components/schemas/Rfq"
+        - type: object
+          properties:
+            lines:
+              type: array
+              items:
+                $ref: "#/components/schemas/RfqLine"
+            quotes:
+              type: array
+              items:
+                $ref: "#/components/schemas/Quote"
+            invitations:
+              type: array
+              items:
+                $ref: "#/components/schemas/RfqInvitation"
+
+    RfqLine:
+      type: object
+      properties:
+        rfqLineId:
+          type: integer
+        lineNo:
+          type: integer
+        itemDescription:
+          type: string
+        category:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        quantityRequested:
+          type: number
+          nullable: true
+      required:
+        - rfqLineId
+        - lineNo
+        - itemDescription
+
+    RfqInvitation:
+      type: object
+      properties:
+        invitationId:
+          type: integer
+        supplierId:
+          type: integer
+        supplierName:
+          type: string
+        invitationStatus:
+          type: string
+        responseDeadlineAt:
+          type: string
+          nullable: true
+      required:
+        - invitationId
+        - supplierId
+        - supplierName
+        - invitationStatus
+
+    InviteSupplierBody:
+      type: object
+      properties:
+        supplierIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - supplierIds
+
+    RfqList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rfq"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    Quote:
+      type: object
+      properties:
+        quoteId:
+          type: integer
+        rfqId:
+          type: integer
+        supplierId:
+          type: integer
+        supplierName:
+          type: string
+          nullable: true
+        quoteReceivedAt:
+          type: string
+        normalizationStatus:
+          type: string
+        evaluationStatus:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteLine"
+      required:
+        - quoteId
+        - rfqId
+        - supplierId
+        - quoteReceivedAt
+        - normalizationStatus
+        - evaluationStatus
+
+    QuoteLine:
+      type: object
+      properties:
+        quoteLineId:
+          type: integer
+        rfqLineId:
+          type: integer
+        supplierItemDescription:
+          type: string
+          nullable: true
+        quotedQuantity:
+          type: number
+          nullable: true
+        unitPrice:
+          type: number
+          nullable: true
+        totalPrice:
+          type: number
+          nullable: true
+        availabilityStatus:
+          type: string
+          nullable: true
+      required:
+        - quoteLineId
+        - rfqLineId
+
+    QuoteList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Quote"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    SubmitQuoteBody:
+      type: object
+      properties:
+        rfqId:
+          type: integer
+        supplierId:
+          type: integer
+        overallNotes:
+          type: string
+          nullable: true
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              rfqLineId:
+                type: integer
+              unitPrice:
+                type: number
+              quotedQuantity:
+                type: number
+              supplierItemDescription:
+                type: string
+            required:
+              - rfqLineId
+              - unitPrice
+      required:
+        - rfqId
+        - supplierId
+        - lines
+
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: integer
+        orderRef:
+          type: string
+        buyerId:
+          type: integer
+        buyerName:
+          type: string
+          nullable: true
+        supplierId:
+          type: integer
+          nullable: true
+        supplierName:
+          type: string
+          nullable: true
+        topLevelState:
+          type: string
+        currentQueue:
+          type: string
+        urgencyClass:
+          type: string
+        orderTotal:
+          type: number
+          nullable: true
+        paymentOverlayStatus:
+          type: string
+          nullable: true
+        requestedDeliveryDate:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        closedAt:
+          type: string
+          nullable: true
+      required:
+        - orderId
+        - orderRef
+        - buyerId
+        - topLevelState
+        - currentQueue
+        - urgencyClass
+        - createdAt
+
+    OrderDetail:
+      allOf:
+        - $ref: "#/components/schemas/Order"
+        - type: object
+          properties:
+            lines:
+              type: array
+              items:
+                $ref: "#/components/schemas/OrderLine"
+            stateHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/StateTransition"
+            allowedTransitions:
+              type: array
+              items:
+                type: string
+
+    OrderLine:
+      type: object
+      properties:
+        orderLineId:
+          type: integer
+        itemDescription:
+          type: string
+        quantity:
+          type: number
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        unitPrice:
+          type: number
+          nullable: true
+        lineTotal:
+          type: number
+          nullable: true
+      required:
+        - orderLineId
+        - itemDescription
+
+    StateTransition:
+      type: object
+      properties:
+        transitionId:
+          type: integer
+        fromState:
+          type: string
+        toState:
+          type: string
+        triggeredBy:
+          type: string
+        actorName:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - transitionId
+        - fromState
+        - toState
+        - triggeredBy
+        - createdAt
+
+    OrderList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    TransitionOrderBody:
+      type: object
+      properties:
+        newState:
+          type: string
+        reason:
+          type: string
+          nullable: true
+      required:
+        - newState
+
+    SkuItem:
+      type: object
+      properties:
+        itemId:
+          type: integer
+        canonicalItemName:
+          type: string
+        category:
+          type: string
+        defaultUnit:
+          type: string
+          nullable: true
+        defaultPackSize:
+          type: string
+          nullable: true
+        perishabilityFlag:
+          type: boolean
+        activeFlag:
+          type: boolean
+      required:
+        - itemId
+        - canonicalItemName
+        - category
+        - activeFlag
+
+    SkuItemList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkuItem"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    AdminDashboard:
+      type: object
+      properties:
+        requestsToday:
+          type: integer
+        rfqsOpen:
+          type: integer
+        ordersActive:
+          type: integer
+        ordersToday:
+          type: integer
+        ordersUrgent:
+          type: integer
+        disputesOpen:
+          type: integer
+        pendingPayment:
+          type: integer
+        buyersActive:
+          type: integer
+        buyersPending:
+          type: integer
+        gmvToday:
+          type: number
+        gmv30Days:
+          type: number
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        queueBreakdown:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+        - requestsToday
+        - rfqsOpen
+        - ordersActive
+        - ordersToday
+        - ordersUrgent
+        - disputesOpen
+        - pendingPayment
+        - buyersActive
+        - buyersPending
+        - gmvToday
+        - gmv30Days
+        - recentOrders
+        - queueBreakdown
+
+    BuyerDashboard:
+      type: object
+      properties:
+        activeOrders:
+          type: integer
+        pendingQuotes:
+          type: integer
+        openRequests:
+          type: integer
+        totalOrders:
+          type: integer
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+      required:
+        - activeOrders
+        - pendingQuotes
+        - openRequests
+        - totalOrders
+        - recentOrders
+
+    SupplierDashboard:
+      type: object
+      properties:
+        openInvitations:
+          type: integer
+        quotesSubmitted:
+          type: integer
+        activeOrders:
+          type: integer
+        compositeScore:
+          type: number
+          nullable: true
+        recentQuotes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Quote"
+      required:
+        - openInvitations
+        - quotesSubmitted
+        - activeOrders
+        - recentQuotes
+
+    TrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        gmv:
+          type: number
+        orders:
+          type: integer
+      required:
+        - date
+        - gmv
+        - orders
+
+    ReportingSnapshot:
+      type: object
+      properties:
+        snapshotId:
+          type: integer
+        reportDate:
+          type: string
+        gmv:
+          type: number
+        ordersCompleted:
+          type: integer
+        ordersCreated:
+          type: integer
+        rfqsCreated:
+          type: integer
+        rfqsFulfilled:
+          type: integer
+        buyersServed:
+          type: integer
+        suppliersUsed:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - snapshotId
+        - reportDate
+        - gmv
+        - ordersCompleted
+        - ordersCreated
+        - rfqsCreated
+        - rfqsFulfilled
+        - buyersServed
+        - suppliersUsed
+        - createdAt
+
+    SnapshotList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportingSnapshot"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit

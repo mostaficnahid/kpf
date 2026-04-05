@@ -1,0 +1,76 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/lib/auth";
+import { AppLayout } from "@/components/layout/AppLayout";
+import NotFound from "@/pages/not-found";
+
+import Login from "@/pages/auth/Login";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import BuyersPage from "@/pages/admin/BuyersPage";
+import SuppliersPage from "@/pages/admin/SuppliersPage";
+import RfqsPage from "@/pages/admin/RfqsPage";
+import OrdersPage from "@/pages/admin/OrdersPage";
+import ReportsPage from "@/pages/admin/ReportsPage";
+import BuyerDashboard from "@/pages/buyer/BuyerDashboard";
+import SupplierDashboard from "@/pages/supplier/SupplierDashboard";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1 },
+  },
+});
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <div className="p-8">
+      <h1 className="text-2xl font-bold mb-2">{title}</h1>
+      <p className="text-muted-foreground">This section is coming soon.</p>
+    </div>
+  );
+}
+
+function Router() {
+  return (
+    <AppLayout>
+      <Switch>
+        <Route path="/" component={Login} />
+
+        <Route path="/admin/dashboard" component={AdminDashboard} />
+        <Route path="/admin/buyers" component={BuyersPage} />
+        <Route path="/admin/suppliers" component={SuppliersPage} />
+        <Route path="/admin/rfqs" component={RfqsPage} />
+        <Route path="/admin/orders" component={OrdersPage} />
+        <Route path="/admin/reports" component={ReportsPage} />
+
+        <Route path="/buyer/dashboard" component={BuyerDashboard} />
+        <Route path="/buyer/requests" component={() => <PlaceholderPage title="My Requests" />} />
+        <Route path="/buyer/orders" component={() => <PlaceholderPage title="My Orders" />} />
+
+        <Route path="/supplier/dashboard" component={SupplierDashboard} />
+        <Route path="/supplier/invitations" component={() => <PlaceholderPage title="Invitations" />} />
+        <Route path="/supplier/quotes" component={() => <PlaceholderPage title="My Quotes" />} />
+
+        <Route component={NotFound} />
+      </Switch>
+    </AppLayout>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster richColors position="top-right" />
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
