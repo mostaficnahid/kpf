@@ -14,7 +14,11 @@ import RfqsPage from "@/pages/admin/RfqsPage";
 import OrdersPage from "@/pages/admin/OrdersPage";
 import ReportsPage from "@/pages/admin/ReportsPage";
 import BuyerDashboard from "@/pages/buyer/BuyerDashboard";
+import BuyerRequestsPage from "@/pages/buyer/BuyerRequestsPage";
+import BuyerOrdersPage from "@/pages/buyer/BuyerOrdersPage";
 import SupplierDashboard from "@/pages/supplier/SupplierDashboard";
+import SupplierInvitationsPage from "@/pages/supplier/SupplierInvitationsPage";
+import SupplierQuotesPage from "@/pages/supplier/SupplierQuotesPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,12 +49,12 @@ function Router() {
         <Route path="/admin/reports" component={ReportsPage} />
 
         <Route path="/buyer/dashboard" component={BuyerDashboard} />
-        <Route path="/buyer/requests" component={() => <PlaceholderPage title="My Requests" />} />
-        <Route path="/buyer/orders" component={() => <PlaceholderPage title="My Orders" />} />
+        <Route path="/buyer/requests" component={BuyerRequestsPage} />
+        <Route path="/buyer/orders" component={BuyerOrdersPage} />
 
         <Route path="/supplier/dashboard" component={SupplierDashboard} />
-        <Route path="/supplier/invitations" component={() => <PlaceholderPage title="Invitations" />} />
-        <Route path="/supplier/quotes" component={() => <PlaceholderPage title="My Quotes" />} />
+        <Route path="/supplier/invitations" component={SupplierInvitationsPage} />
+        <Route path="/supplier/quotes" component={SupplierQuotesPage} />
 
         <Route component={NotFound} />
       </Switch>
