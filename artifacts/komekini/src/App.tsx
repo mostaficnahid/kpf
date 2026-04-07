@@ -6,6 +6,7 @@ import { AuthProvider } from "@/lib/auth";
 import { AppLayout } from "@/components/layout/AppLayout";
 import NotFound from "@/pages/not-found";
 
+import LandingPage from "@/pages/LandingPage";
 import Login from "@/pages/auth/Login";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import BuyersPage from "@/pages/admin/BuyersPage";
@@ -39,7 +40,8 @@ function Router() {
   return (
     <AppLayout>
       <Switch>
-        <Route path="/" component={Login} />
+        <Route path="/" component={LandingPage} />
+        <Route path="/login" component={Login} />
 
         <Route path="/admin/dashboard" component={AdminDashboard} />
         <Route path="/admin/buyers" component={BuyersPage} />
