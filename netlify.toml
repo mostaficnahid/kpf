@@ -1,0 +1,15 @@
+[build]
+  command = "pnpm --filter @workspace/komekini run build"
+  publish = "artifacts/komekini/dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # Mark pino thread-stream workers as included so they resolve at runtime
+  included_files = ["node_modules/.pnpm/**/thread-stream/**", "node_modules/.pnpm/**/pino/**"]
+
+# SPA fallback — serves index.html for all non-API, non-asset paths
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
