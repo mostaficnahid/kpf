@@ -46,7 +46,7 @@ export default function BuyersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Buyers</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Buyers</h1>
         <Badge variant="outline" className="text-sm">{total} total</Badge>
       </div>
 
@@ -93,7 +93,7 @@ export default function BuyersPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">Loading...</TableCell>
+                  <TableCell colSpan={6} className="py-2"><Skeleton className="h-8 w-full" /></TableCell>
                 </TableRow>
               ) : buyers.length === 0 ? (
                 <TableRow>

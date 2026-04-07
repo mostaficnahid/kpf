@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Star, RefreshCw } from "lucide-react";
+import { Search, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 const statusColors: Record<string, string> = {
@@ -66,7 +66,7 @@ export default function SuppliersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Suppliers</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Suppliers</h1>
         <Badge variant="outline" className="text-sm">{total} total</Badge>
       </div>
 
@@ -114,7 +114,7 @@ export default function SuppliersPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">Loading...</TableCell>
+                  <TableCell colSpan={7} className="py-2"><Skeleton className="h-8 w-full" /></TableCell>
                 </TableRow>
               ) : suppliers.length === 0 ? (
                 <TableRow>

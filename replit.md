@@ -220,3 +220,23 @@ Use a serverless-compatible Postgres provider:
   - In dev (`.env.development`): `http://localhost:8080`
   - In production (Vercel): not set → empty string → same-domain relative paths
 - `DB_POOL_MAX` env var limits the pg connection pool (default 10; use 2–5 on Vercel serverless)
+
+---
+
+## Production-Readiness Fixes (April 2026)
+
+### Backend (`artifacts/api-server/`)
+- **`app.ts`**: Added global 404 handler and error handler middleware after routes
+- **`routes/dashboard.ts`**: Buyer dashboard now decodes auth token → looks up `buyerId` from `usersTable` → filters orders/requests/rfqs by buyer. Supplier dashboard similarly filters by `supplierId` and uses real `compositeScore` from `suppliersTable`
+
+### Frontend (`artifacts/komekini/`)
+- **`App.tsx`**: Added `RequireAuth` component — shows full-page spinner while auth loads, redirects to `/login` if unauthenticated, redirects to correct dashboard if wrong role. All portal routes are now wrapped.
+- **`pages/not-found.tsx`**: Replaced bare 404 with styled page (gradient 404 text, Go Back + Home buttons)
+- **`components/supplier/QuoteSubmitDialog.tsx`**: Extracted shared dialog for submitting quotes (was previously inline and broken-routed)
+- **`pages/supplier/SupplierInvitationsPage.tsx`**: Fixed broken `/supplier/quotes/submit/:rfqId` route — dialog now opens in-place with inline state
+- **`pages/supplier/SupplierQuotesPage.tsx`**: Cleaned up, uses shared `QuoteSubmitDialog`
+- **`pages/admin/OrdersPage.tsx`**: Removed unused `expandedOrder` state, `ChevronRight`, `useTransitionOrder` imports; added `Skeleton` for loading state
+- **`pages/admin/SuppliersPage.tsx`**: Removed unused `Star` import
+- **Page headings**: Standardized all portal page headings from `text-3xl` to `text-2xl`
+- **Loading states**: Replaced bare "Loading..." text in table cells with `<Skeleton>` components across all admin/buyer/supplier pages
+- **Dashboard loading**: Buyer and Supplier dashboards now show skeleton cards/grid instead of bare spinner text

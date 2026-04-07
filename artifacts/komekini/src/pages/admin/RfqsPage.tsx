@@ -37,7 +37,7 @@ export default function RfqsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">RFQs</h1>
+        <h1 className="text-2xl font-bold tracking-tight">RFQs</h1>
         <Badge variant="outline" className="text-sm">{total} total</Badge>
       </div>
 
@@ -77,7 +77,7 @@ export default function RfqsPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">Loading...</TableCell>
+                  <TableCell colSpan={8} className="py-2"><Skeleton className="h-8 w-full" /></TableCell>
                 </TableRow>
               ) : rfqs.length === 0 ? (
                 <TableRow>

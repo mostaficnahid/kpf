@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { useListOrders as useGetOrders, useTransitionOrder } from "@workspace/api-client-react";
+import { useListOrders as useGetOrders } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, RefreshCw, ChevronRight } from "lucide-react";
-import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+import { RefreshCw } from "lucide-react";
 
 const stateColors: Record<string, string> = {
   request_received: "bg-slate-100 text-slate-700",
@@ -38,11 +37,9 @@ function formatState(s: string) {
 }
 
 export default function OrdersPage() {
-  const [search, setSearch] = useState("");
   const [state, setState] = useState("all");
   const [urgency, setUrgency] = useState("all");
   const [page, setPage] = useState(1);
-  const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
 
   const { data, isLoading, refetch } = useGetOrders({
     state: state !== "all" ? state : undefined,
@@ -57,7 +54,7 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Orders</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Orders</h1>
         <Badge variant="outline" className="text-sm">{total} total</Badge>
       </div>
 
@@ -113,7 +110,7 @@ export default function OrdersPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">Loading...</TableCell>
+                  <TableCell colSpan={8} className="py-2"><Skeleton className="h-8 w-full" /></TableCell>
                 </TableRow>
               ) : orders.length === 0 ? (
                 <TableRow>

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, ordersTable, rfqsTable, buyersTable, suppliersTable, requestsTable, quotesTable, reportingSnapshotsTable } from "@workspace/db";
-import { eq, isNull, desc, sql, and, between } from "drizzle-orm";
+import { db, ordersTable, rfqsTable, buyersTable, suppliersTable, requestsTable, quotesTable, reportingSnapshotsTable, usersTable } from "@workspace/db";
+import { eq, isNull, desc, sql, and } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -106,20 +106,25 @@ router.get("/dashboard/admin", async (req, res): Promise<void> => {
 
 router.get("/dashboard/buyer", async (req, res): Promise<void> => {
   const auth = getAuthUserId(req);
-  const buyerId = auth ? null : null; // In real use would come from auth
+  if (!auth) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const conditions = buyerId ? [eq(ordersTable.buyerId, buyerId)] : [];
+  const [userRow] = await db.select({ buyerId: usersTable.buyerId }).from(usersTable).where(eq(usersTable.userId, auth.userId)).limit(1);
+  const buyerId = userRow?.buyerId ?? null;
 
-  const [activeOrders, ordersCount, recentOrders] = await Promise.all([
-    db.select({ count: sql<number>`count(*)` }).from(ordersTable).where(isNull(ordersTable.closedAt)),
-    db.select({ count: sql<number>`count(*)` }).from(ordersTable),
-    db.select().from(ordersTable).orderBy(desc(ordersTable.createdAt)).limit(5),
+  if (!buyerId) { res.json({ activeOrders: 0, pendingQuotes: 0, openRequests: 0, totalOrders: 0, recentOrders: [] }); return; }
+
+  const [activeOrders, ordersCount, openRequests, pendingQuotes, recentOrders] = await Promise.all([
+    db.select({ count: sql<number>`count(*)` }).from(ordersTable).where(and(eq(ordersTable.buyerId, buyerId), isNull(ordersTable.closedAt))),
+    db.select({ count: sql<number>`count(*)` }).from(ordersTable).where(eq(ordersTable.buyerId, buyerId)),
+    db.select({ count: sql<number>`count(*)` }).from(requestsTable).where(and(eq(requestsTable.buyerId, buyerId), sql`current_top_level_state NOT IN ('cancelled', 'converted')`)),
+    db.select({ count: sql<number>`count(*)` }).from(rfqsTable).where(and(eq(rfqsTable.buyerId, buyerId), eq(rfqsTable.routingStatus, "quotes_open"))),
+    db.select().from(ordersTable).where(eq(ordersTable.buyerId, buyerId)).orderBy(desc(ordersTable.createdAt)).limit(5),
   ]);
 
   res.json({
     activeOrders: Number(activeOrders[0]?.count ?? 0),
-    pendingQuotes: 0,
-    openRequests: 0,
+    pendingQuotes: Number(pendingQuotes[0]?.count ?? 0),
+    openRequests: Number(openRequests[0]?.count ?? 0),
     totalOrders: Number(ordersCount[0]?.count ?? 0),
     recentOrders: recentOrders.map(o => ({
       orderId: o.orderId,
@@ -138,18 +143,27 @@ router.get("/dashboard/buyer", async (req, res): Promise<void> => {
 });
 
 router.get("/dashboard/supplier", async (req, res): Promise<void> => {
-  const [openInvitations, quotesSubmitted, activeOrders, recentQuotes] = await Promise.all([
-    db.select({ count: sql<number>`count(*)` }).from(sql`rfq_invitations`).where(sql`invitation_status = 'sent'`),
-    db.select({ count: sql<number>`count(*)` }).from(quotesTable),
-    db.select({ count: sql<number>`count(*)` }).from(ordersTable).where(isNull(ordersTable.closedAt)),
-    db.select().from(quotesTable).orderBy(desc(quotesTable.quoteReceivedAt)).limit(5),
+  const auth = getAuthUserId(req);
+  if (!auth) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const [userRow] = await db.select({ supplierId: usersTable.supplierId }).from(usersTable).where(eq(usersTable.userId, auth.userId)).limit(1);
+  const supplierId = userRow?.supplierId ?? null;
+
+  if (!supplierId) { res.json({ openInvitations: 0, quotesSubmitted: 0, activeOrders: 0, compositeScore: null, recentQuotes: [] }); return; }
+
+  const [openInvitations, quotesSubmitted, activeOrders, recentQuotes, supplierRow] = await Promise.all([
+    db.select({ count: sql<number>`count(*)` }).from(sql`rfq_invitations`).where(sql`supplier_id = ${supplierId} AND invitation_status = 'sent'`),
+    db.select({ count: sql<number>`count(*)` }).from(quotesTable).where(eq(quotesTable.supplierId, supplierId)),
+    db.select({ count: sql<number>`count(*)` }).from(ordersTable).where(and(eq(ordersTable.selectedSupplierId, supplierId), isNull(ordersTable.closedAt))),
+    db.select().from(quotesTable).where(eq(quotesTable.supplierId, supplierId)).orderBy(desc(quotesTable.quoteReceivedAt)).limit(5),
+    db.select({ compositeScore: suppliersTable.compositeScore }).from(suppliersTable).where(eq(suppliersTable.supplierId, supplierId)).limit(1),
   ]);
 
   res.json({
     openInvitations: Number(openInvitations[0]?.count ?? 0),
     quotesSubmitted: Number(quotesSubmitted[0]?.count ?? 0),
     activeOrders: Number(activeOrders[0]?.count ?? 0),
-    compositeScore: null,
+    compositeScore: supplierRow?.compositeScore ? Number(supplierRow.compositeScore) : null,
     recentQuotes: recentQuotes.map(q => ({
       quoteId: q.quoteId,
       rfqId: q.rfqId,

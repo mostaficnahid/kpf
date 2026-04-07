@@ -1,28 +1,20 @@
 import { useState } from "react";
 import { useListRfqs } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { RefreshCw, Inbox, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLocation } from "wouter";
-
-const invStatusColors: Record<string, string> = {
-  sent: "bg-amber-100 text-amber-800",
-  responded: "bg-green-100 text-green-800",
-  declined: "bg-red-100 text-red-700",
-  expired: "bg-gray-100 text-gray-600",
-};
+import { RefreshCw, Inbox, ChevronRight } from "lucide-react";
+import { QuoteSubmitDialog } from "@/components/supplier/QuoteSubmitDialog";
 
 export default function SupplierInvitationsPage() {
   const { user } = useAuth();
-  const [, setLocation] = useLocation();
   const [page, setPage] = useState(1);
+  const [submitRfqId, setSubmitRfqId] = useState<number | null>(null);
 
-  // List all open RFQs that have invitations
+  const supplierId = user?.supplierId ?? undefined;
+
   const { data, isLoading, refetch } = useListRfqs({
     status: "quotes_open",
     page,
@@ -35,14 +27,14 @@ export default function SupplierInvitationsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">RFQ Invitations</h1>
+        <h1 className="text-2xl font-bold tracking-tight">RFQ Invitations</h1>
         <Button variant="outline" size="icon" onClick={() => refetch()}>
           <RefreshCw className="w-4 h-4" />
         </Button>
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Below are open RFQs you have been invited to quote on. Submit your best price before the deadline.
+        Open RFQs you have been invited to quote on. Submit your best price before the deadline.
       </p>
 
       {isLoading ? (
@@ -68,12 +60,14 @@ export default function SupplierInvitationsPage() {
             const isUrgent = hoursLeft < 6;
 
             return (
-              <Card key={rfq.rfqId} className={`transition-colors cursor-pointer hover:bg-muted/30 ${isUrgent ? "border-red-300" : ""}`}>
+              <Card key={rfq.rfqId} className={`transition-colors ${isUrgent ? "border-red-300" : ""}`}>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between gap-4">
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 flex-wrap">
-                        <span className="font-mono font-semibold text-primary">RFQ-{String(rfq.rfqId).padStart(4, "0")}</span>
+                        <span className="font-mono font-semibold text-primary">
+                          RFQ-{String(rfq.rfqId).padStart(4, "0")}
+                        </span>
                         <Badge variant="outline" className="bg-blue-100 text-blue-700 text-xs">
                           {rfq.rfqClass}
                         </Badge>
@@ -85,14 +79,15 @@ export default function SupplierInvitationsPage() {
                         <span>Buyer: {rfq.buyerName ?? `Buyer #${rfq.buyerId}`}</span>
                         {rfq.requestedDeliveryDate && <span>Delivery: {rfq.requestedDeliveryDate}</span>}
                         <span className={`font-medium ${isUrgent ? "text-red-600" : ""}`}>
-                          Quote Deadline: {deadline.toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                          Deadline: {deadline.toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                           {hoursLeft > 0 ? ` (${hoursLeft}h left)` : " (Expired)"}
                         </span>
                       </div>
                     </div>
                     <Button
                       size="sm"
-                      onClick={() => setLocation(`/supplier/quotes/submit/${rfq.rfqId}`)}
+                      disabled={!supplierId}
+                      onClick={() => setSubmitRfqId(rfq.rfqId)}
                     >
                       Submit Quote <ChevronRight className="w-4 h-4 ml-1" />
                     </Button>
@@ -107,9 +102,19 @@ export default function SupplierInvitationsPage() {
       {total > 20 && (
         <div className="flex justify-center gap-2">
           <Button variant="outline" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
-          <span className="flex items-center px-4 text-sm text-muted-foreground">Page {page}</span>
+          <span className="flex items-center px-4 text-sm text-muted-foreground">Page {page} of {Math.ceil(total / 20)}</span>
           <Button variant="outline" disabled={page >= Math.ceil(total / 20)} onClick={() => setPage(p => p + 1)}>Next</Button>
         </div>
+      )}
+
+      {submitRfqId && supplierId && (
+        <QuoteSubmitDialog
+          rfqId={submitRfqId}
+          supplierId={supplierId}
+          open={true}
+          onClose={() => setSubmitRfqId(null)}
+          onSuccess={() => refetch()}
+        />
       )}
     </div>
   );

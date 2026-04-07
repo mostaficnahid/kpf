@@ -75,7 +75,7 @@ export default function BuyerRequestsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">My Requests</h1>
+        <h1 className="text-2xl font-bold tracking-tight">My Requests</h1>
         <div className="flex gap-2">
           <Button variant="outline" size="icon" onClick={() => refetch()}>
             <RefreshCw className="w-4 h-4" />

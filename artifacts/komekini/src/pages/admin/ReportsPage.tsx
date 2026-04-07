@@ -13,7 +13,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Reports</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Reports</h1>
 
       {trend.length > 0 && (
         <Card>
@@ -57,7 +57,7 @@ export default function ReportsPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">Loading...</TableCell>
+                  <TableCell colSpan={7} className="py-2"><Skeleton className="h-8 w-full" /></TableCell>
                 </TableRow>
               ) : snapshotList.length === 0 ? (
                 <TableRow>

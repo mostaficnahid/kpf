@@ -58,7 +58,7 @@ export default function BuyerOrdersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
+        <h1 className="text-2xl font-bold tracking-tight">My Orders</h1>
         <div className="flex gap-2">
           <Select value={state} onValueChange={v => { setState(v); setPage(1); }}>
             <SelectTrigger className="w-[200px]">

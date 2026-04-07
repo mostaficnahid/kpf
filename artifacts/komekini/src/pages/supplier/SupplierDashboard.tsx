@@ -1,12 +1,21 @@
 import { useGetSupplierDashboard } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Inbox, ClipboardCheck, ShoppingCart, Star } from "lucide-react";
 
 export default function SupplierDashboard() {
   const { data, isLoading } = useGetSupplierDashboard();
 
-  if (isLoading) return <div className="flex items-center justify-center min-h-40"><div className="text-muted-foreground">Loading...</div></div>;
+  if (isLoading) return (
+    <div className="space-y-6">
+      <Skeleton className="h-8 w-48" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
+      </div>
+      <Skeleton className="h-48" />
+    </div>
+  );
   if (!data) return null;
 
   const statCards = [

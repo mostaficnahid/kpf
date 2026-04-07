@@ -65,7 +65,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Operations Overview</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Operations Overview</h1>
         <Badge variant="outline" className="text-xs">
           {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
         </Badge>
