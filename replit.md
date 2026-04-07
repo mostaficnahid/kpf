@@ -137,6 +137,54 @@ pnpm --filter @workspace/api-client-react exec tsc --emitDeclarationOnly  # Rebu
 
 ---
 
+## Vercel Deployment
+
+Both the React frontend and the Express API are deployed on a **single Vercel project**.
+
+### Architecture on Vercel
+
+- **Frontend** — Vite production build → `artifacts/komekini/dist/` → served by Vercel CDN.
+- **Backend** — `api/index.ts` exports the Express app as a Vercel serverless function.
+- **Routing** — `vercel.json` rewrites:
+  - `/api/:path*` → `api/index.ts` (Express handles all API routes)
+  - Everything else → `index.html` (SPA client-side routing)
+
+### Required Environment Variables (set in Vercel project settings)
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string (Neon, Supabase, Railway) |
+| `SESSION_SECRET` | Random secret for token signing |
+| `NODE_ENV` | Must be `production` |
+| `DB_POOL_MAX` | _(optional)_ Connection pool limit, default 10; use 2–5 for serverless |
+
+### Deploying
+
+1. Push the repo to GitHub/GitLab.
+2. Create a Vercel project, connect the repo. Vercel auto-detects `vercel.json`.
+3. Set the environment variables above in Vercel → Settings → Environment Variables.
+4. Run the DB schema migration: `pnpm --filter @workspace/db run push` (once, against your hosted DB, using `DATABASE_URL`).
+5. Optionally seed: `pnpm --filter @workspace/db exec tsx src/seed.ts`.
+6. Trigger a deploy — Vercel runs `pnpm --filter @workspace/komekini run build` and deploys `api/index.ts` as a serverless function.
+
+### Key Files for Vercel
+
+- `vercel.json` — build command, output dir, routing, CORS headers, cache headers
+- `api/index.ts` — serverless function entry (exports Express app)
+- `api/tsconfig.json` — TypeScript config for the function
+- `.env.example` — documents all required env vars
+- `.vercelignore` — excludes build artifacts and Replit-only files
+- `artifacts/komekini/.env.development` — sets `VITE_API_BASE_URL=http://localhost:8080` for local dev
+
+### Database on Vercel
+
+Use a serverless-compatible Postgres provider:
+- **Neon** (recommended — native serverless Postgres, free tier available)
+- **Supabase** — use the "Transaction" pooler connection string
+- **Railway** — standard TCP Postgres, set `DB_POOL_MAX=5`
+
+---
+
 ## Dev Notes
 
 - Auth token is a plain base64 JSON string — not JWT; suitable for demo only
@@ -144,3 +192,7 @@ pnpm --filter @workspace/api-client-react exec tsc --emitDeclarationOnly  # Rebu
 - Numeric DB fields need `Number()` conversion before JSON serialization
 - After changing OpenAPI spec + running codegen, rebuild api-client-react declarations
 - Vite resolves packages via `exports` field (`.ts` source); tsc uses `dist/*.d.ts` declarations
+- `VITE_API_BASE_URL` env var controls where the frontend calls the API:
+  - In dev (`.env.development`): `http://localhost:8080`
+  - In production (Vercel): not set → empty string → same-domain relative paths
+- `DB_POOL_MAX` env var limits the pg connection pool (default 10; use 2–5 on Vercel serverless)

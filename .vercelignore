@@ -1,0 +1,14 @@
+# Build artefacts
+artifacts/api-server/dist
+artifacts/komekini/node_modules
+artifacts/mockup-sandbox
+
+# Local / tooling
+.local
+.git
+*.log
+node_modules/.cache
+
+# Seed / migration scripts (not needed at runtime)
+lib/db/src/seed.ts
+lib/db/src/migrations
