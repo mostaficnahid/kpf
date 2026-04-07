@@ -4,7 +4,7 @@
 
   "installCommand": "pnpm install --no-frozen-lockfile",
 
-  "buildCommand": "pnpm --filter @workspace/api-client-react exec tsc --emitDeclarationOnly && pnpm --filter @workspace/komekini run build",
+  "buildCommand": "pnpm --filter @workspace/komekini run build",
 
   "outputDirectory": "artifacts/komekini/dist",
 
