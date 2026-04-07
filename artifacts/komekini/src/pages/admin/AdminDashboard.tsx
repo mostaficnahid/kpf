@@ -21,19 +21,23 @@ function formatState(s: string) {
   return s.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 }
 
-function StatCard({ label, value, sub, icon: Icon, iconClass = "text-muted-foreground", valueClass = "" }: {
+function StatCard({ label, value, sub, icon: Icon, iconBg = "bg-muted", iconClass = "text-muted-foreground", valueClass = "" }: {
   label: string; value: string | number; sub?: string;
-  icon: React.ElementType; iconClass?: string; valueClass?: string;
+  icon: React.ElementType; iconBg?: string; iconClass?: string; valueClass?: string;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{label}</CardTitle>
-        <Icon className={`h-4 w-4 ${iconClass}`} />
-      </CardHeader>
-      <CardContent>
-        <div className={`text-2xl font-bold ${valueClass}`}>{value}</div>
-        {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
+    <Card className="shadow-sm">
+      <CardContent className="pt-5 pb-5 px-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{label}</p>
+            <p className={`text-2xl font-bold leading-none ${valueClass}`}>{value}</p>
+            {sub && <p className="text-xs text-muted-foreground mt-1.5 leading-snug">{sub}</p>}
+          </div>
+          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+            <Icon className={`h-4 w-4 ${iconClass}`} />
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
@@ -68,17 +72,17 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="GMV Today" value={`৳${dashboard.gmvToday.toLocaleString()}`} sub={`৳${dashboard.gmv30Days.toLocaleString()} last 30 days`} icon={TrendingUp} iconClass="text-green-500" />
-        <StatCard label="Active Orders" value={dashboard.ordersActive} sub={`${dashboard.ordersToday} created today`} icon={ShoppingCart} iconClass="text-blue-500" />
-        <StatCard label="Urgent Orders" value={dashboard.ordersUrgent} sub={`${dashboard.disputesOpen} open disputes`} icon={AlertCircle} iconClass="text-red-500" valueClass={dashboard.ordersUrgent > 0 ? "text-red-600" : ""} />
-        <StatCard label="Open RFQs" value={dashboard.rfqsOpen} sub={`${dashboard.pendingPayment} pending payment`} icon={FileText} iconClass="text-indigo-500" />
+        <StatCard label="GMV Today" value={`৳${dashboard.gmvToday.toLocaleString()}`} sub={`৳${dashboard.gmv30Days.toLocaleString()} last 30 days`} icon={TrendingUp} iconBg="bg-emerald-50" iconClass="text-emerald-600" />
+        <StatCard label="Active Orders" value={dashboard.ordersActive} sub={`${dashboard.ordersToday} created today`} icon={ShoppingCart} iconBg="bg-blue-50" iconClass="text-blue-600" />
+        <StatCard label="Urgent Orders" value={dashboard.ordersUrgent} sub={`${dashboard.disputesOpen} open disputes`} icon={AlertCircle} iconBg="bg-red-50" iconClass="text-red-500" valueClass={dashboard.ordersUrgent > 0 ? "text-red-600" : ""} />
+        <StatCard label="Open RFQs" value={dashboard.rfqsOpen} sub={`${dashboard.pendingPayment} pending payment`} icon={FileText} iconBg="bg-indigo-50" iconClass="text-indigo-600" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Active Buyers" value={dashboard.buyersActive} sub={`${dashboard.buyersPending} pending approval`} icon={Users} iconClass="text-primary" />
-        <StatCard label="Requests Today" value={dashboard.requestsToday} icon={Clock} iconClass="text-amber-500" />
-        <StatCard label="Pending Payment" value={dashboard.pendingPayment} icon={DollarSign} iconClass="text-orange-500" valueClass={dashboard.pendingPayment > 0 ? "text-orange-600" : ""} />
-        <StatCard label="Open Disputes" value={dashboard.disputesOpen} icon={Package} iconClass="text-red-400" valueClass={dashboard.disputesOpen > 0 ? "text-red-600" : ""} />
+        <StatCard label="Active Buyers" value={dashboard.buyersActive} sub={`${dashboard.buyersPending} pending approval`} icon={Users} iconBg="bg-amber-50" iconClass="text-amber-600" />
+        <StatCard label="Requests Today" value={dashboard.requestsToday} icon={Clock} iconBg="bg-amber-50" iconClass="text-amber-500" />
+        <StatCard label="Pending Payment" value={dashboard.pendingPayment} icon={DollarSign} iconBg="bg-orange-50" iconClass="text-orange-500" valueClass={dashboard.pendingPayment > 0 ? "text-orange-600" : ""} />
+        <StatCard label="Open Disputes" value={dashboard.disputesOpen} icon={Package} iconBg="bg-red-50" iconClass="text-red-400" valueClass={dashboard.disputesOpen > 0 ? "text-red-600" : ""} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

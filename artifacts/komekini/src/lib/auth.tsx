@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("komekini_token");
     try { await logoutMutation.mutateAsync(); } catch {}
     queryClient.clear();
-    window.location.href = "/";
+    window.location.href = "/login";
   };
 
   const handleRefetch = async () => {

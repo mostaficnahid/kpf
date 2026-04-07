@@ -185,6 +185,30 @@ Use a serverless-compatible Postgres provider:
 
 ---
 
+## UI Design System
+
+### Sidebar (`AppLayout.tsx`)
+- Width: `w-[220px]`, dark background via `hsl(var(--sidebar))`
+- Logo: small amber rounded square "K" icon + "KOMEKINI" text
+- Active nav item: `hsl(var(--sidebar-primary))` background + 3px amber left-border accent
+- Inactive items: 65% opacity sidebar foreground, hover 50% accent background
+- User footer: avatar circle (initials), full name, colored role dot + label, logout icon
+  - Admin roles: amber dot (`bg-amber-400`)
+  - Buyer: sky-blue dot (`bg-sky-400`)
+  - Supplier: emerald dot (`bg-emerald-400`)
+
+### KPI Stat Cards (all three portals)
+- No CardHeader — content-only layout with `pt-5 pb-5 px-5`
+- Label: `text-xs uppercase tracking-wide text-muted-foreground`
+- Value: `text-2xl font-bold leading-none`
+- Icon: `w-9 h-9 rounded-lg` colored background badge (e.g. `bg-emerald-50` + `text-emerald-600`)
+- Each portal's cards have distinct color schemes per metric type
+
+### Auth Fix
+- Logout redirects to `/login` (not `/` the landing page)
+
+---
+
 ## Dev Notes
 
 - Auth token is a plain base64 JSON string — not JWT; suitable for demo only

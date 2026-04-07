@@ -21,25 +21,29 @@ export default function BuyerDashboard() {
   if (!data) return null;
 
   const statCards = [
-    { label: "Active Orders", value: data.activeOrders, icon: ShoppingCart, color: "text-blue-600" },
-    { label: "Pending Quotes", value: data.pendingQuotes, icon: Clock, color: "text-amber-600" },
-    { label: "Open Requests", value: data.openRequests, icon: FileText, color: "text-indigo-600" },
-    { label: "Total Orders", value: data.totalOrders, icon: Package, color: "text-green-600" },
+    { label: "Active Orders",  value: data.activeOrders,  icon: ShoppingCart, iconBg: "bg-blue-50",   color: "text-blue-600" },
+    { label: "Pending Quotes", value: data.pendingQuotes, icon: Clock,         iconBg: "bg-amber-50",  color: "text-amber-600" },
+    { label: "Open Requests",  value: data.openRequests,  icon: FileText,      iconBg: "bg-indigo-50", color: "text-indigo-600" },
+    { label: "Total Orders",   value: data.totalOrders,   icon: Package,       iconBg: "bg-emerald-50", color: "text-emerald-600" },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
+      <h1 className="text-2xl font-bold tracking-tight">My Dashboard</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statCards.map(({ label, value, icon: Icon, color }) => (
-          <Card key={label}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{label}</CardTitle>
-              <Icon className={`h-4 w-4 ${color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{value}</div>
+        {statCards.map(({ label, value, icon: Icon, iconBg, color }) => (
+          <Card key={label} className="shadow-sm">
+            <CardContent className="pt-5 pb-5 px-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">{label}</p>
+                  <p className="text-2xl font-bold leading-none">{value}</p>
+                </div>
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+                  <Icon className={`h-4 w-4 ${color}`} />
+                </div>
+              </div>
             </CardContent>
           </Card>
         ))}
